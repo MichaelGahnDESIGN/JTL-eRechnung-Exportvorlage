@@ -5,6 +5,8 @@
 Vorbereitung der Version 1.0.1 mit aktualisierten Versionsangaben und dokumentiertem Prüfstand.
 
 - README und Versionsbadge auf 1.0.1 aktualisiert.
+- README neu gestaltet: Banner, Schnellstart, direkte Downloads, Übersichtskarten und aufklappbare Details.
+- Rote Warnbox zur Nutzung auf eigene Gefahr oberhalb der Lizenz ergänzt.
 - Prüfstand um drei weitere erfolgreiche Kundentests ergänzt: insgesamt fünf Praxistests, davon zwei direkt geprüfte Exportbelege und drei Kundenrückmeldungen.
 - Positive Kundenerfahrungen mit Online-Prüfwerkzeugen, darunter munich enterprise, und mit Lexware dokumentiert.
 - Installationsanleitung einschließlich Backup, Import, XML-Export und Validierung mitgeliefert.
