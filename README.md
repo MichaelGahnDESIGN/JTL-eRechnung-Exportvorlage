@@ -322,7 +322,6 @@ Tel.: +49 (0) 151 59156639
 E-Mail: [Anfrage@Michael-Gahn.de](mailto:Anfrage@Michael-Gahn.de)  
 Website: [michael-gahn.de](https://michael-gahn.de)
 
-Steuernummer: 223/222/02451  
 Umsatzsteuer-Identifikationsnummer gemäß § 27a UStG: DE288143343
 
 Wir sind zur Teilnahme an einem Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle weder verpflichtet noch bereit.
