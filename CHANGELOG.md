@@ -5,6 +5,8 @@
 Vorbereitung der Version 1.0.1 mit aktualisierten Versionsangaben und dokumentiertem Prüfstand.
 
 - README und Versionsbadge auf 1.0.1 aktualisiert.
+- Prüfstand um drei weitere erfolgreiche Kundentests ergänzt: insgesamt fünf Praxistests, davon zwei direkt geprüfte Exportbelege und drei Kundenrückmeldungen.
+- Positive Kundenerfahrungen mit Online-Prüfwerkzeugen, darunter munich enterprise, und mit Lexware dokumentiert.
 - Installationsanleitung einschließlich Backup, Import, XML-Export und Validierung mitgeliefert.
 - Erfolgreiche service-bw-Validierung einer erzeugten Beispielrechnung dokumentiert.
 - Die geprüften `.vlg`- und `.txt`-Vorlagen bleiben gegenüber MGD v1 / 1.0.0 unverändert.
