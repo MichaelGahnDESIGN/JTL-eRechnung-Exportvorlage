@@ -20,6 +20,8 @@ Diese angepasste Exportvorlage erzeugt XRechnungen im Format **CII / UN/CEFACT**
 
 Eine tatsächlich aus JTL-Wawi exportierte Beispielrechnung wurde am **12.12.2026** im [E-Rechnungs-Validator des Serviceportals Baden-Württemberg](https://erechnungsvalidator.service-bw.de) erfolgreich geprüft: **konform, keine Fehler, keine Warnungen**. Der Nachweis bezieht sich auf diese Rechnung; den genauen Prüfstand findest du [weiter unten](#pruefstand).
 
+Zusätzlich wurden **drei weitere erfolgreiche Praxistests von Kunden zurückgemeldet**. Dabei kamen unter anderem Online-Prüfwerkzeuge, darunter der [E-Rechnungs-Validator von munich enterprise](https://www.munich-enterprise.com/e-rechnung-validator), sowie **Lexware** zum Einsatz. Insgesamt sind damit **fünf erfolgreiche Praxistests** dokumentiert: zwei direkt geprüfte Exportbelege und drei weitere Tests laut Kundenrückmeldung.
+
 <p align="center">
   <a href="#downloads">Downloads</a> ·
   <a href="#backup">Standardvorlage sichern</a> ·
@@ -168,9 +170,14 @@ Stand: **12.12.2026**. Öffentliche Version: **1.0.1 / MGD v1**, auf Basis der k
 |---|---|
 | Verarbeitung in der eingesetzten JTL-Wawi-Installation | Nach Revision 2 ohne den zuvor aufgetretenen Parameteranzahlkonflikt |
 | Zwei tatsächlich aus JTL-Wawi exportierte Rechnungen | XML-Schema, EN 16931 und XRechnung 3.0.2 jeweils ohne gemeldeten Regelverstoß geprüft |
+| Drei weitere Praxistests durch Kunden | Erfolgreiche Tests laut Kundenrückmeldungen; zusätzlich zu den zwei direkt geprüften Exportbelegen |
+| Weitere eingesetzte Prüfwerkzeuge | Unter anderem [E-Rechnungs-Validator von munich enterprise](https://www.munich-enterprise.com/e-rechnung-validator) sowie weitere Online-Prüfwerkzeuge, mit positivem Ergebnis laut Kundenrückmeldung |
+| Lexware | Erfolgreicher Test laut Kundenrückmeldung; konkrete Produktvariante, Version und Testablauf wurden nicht dokumentiert |
 | Praxisfall mit Menge `2` | Preisbezugsmenge `1`, Positionsbetrag und Belegsummen korrekt |
 | E-Rechnungs-Validator service-bw | Eine erzeugte Beispielrechnung am 12.12.2026 als konform bewertet, keine Fehler und keine Warnungen; durch den Anwender mit Screenshot belegt |
 | 16 zusätzliche simulierte Fälle | Schema, EN 16931, XRechnung und Betragsprüfungen erfolgreich, unter anderem Mengen, Rabatt, negative Preise, gemischte Steuersätze und fehlende optionale Werte |
+
+**Einordnung der Rückmeldungen:** Für die drei zusätzlichen Kundentests liegen uns die positiven Rückmeldungen vor; die einzelnen Testbelege und vollständigen Prüfberichte wurden hier nicht selbst nachgeprüft. Daraus wird keine pauschale Freigabe sämtlicher Lexware-Produkte oder Rechnungsfälle abgeleitet.
 
 Die Simulationen bilden JTL-Daten und SQL-Ergebnisse nach; sie ersetzen keine Prüfung aller Abläufe in einer echten Wawi-Installation. Die verwendeten lokalen XRechnungsregeln stammen aus der Konfiguration **XRechnung 3.0.2, Stand 31.08.2026**. Reale Kundenrechnungen und deren personenbezogene Daten sind nicht Bestandteil dieses Repositories.
 
@@ -220,6 +227,7 @@ Die Installation und Sicherung orientieren sich an diesen JTL-Anleitungen:
 - [Druck-/E-Mail-/Exportvorlagen verwalten](https://guide.jtl-software.com/jtl-wawi/vorlagen/druck-e-mail-exportvorlagen-verwalten/)
 - [XRechnungen ausstellen und validieren](https://guide.jtl-software.com/jtl-wawi/verkauf/xrechnungen-ausstellen/)
 - [E-Rechnungs-Validator Baden-Württemberg](https://erechnungsvalidator.service-bw.de)
+- [E-Rechnungs-Validator von munich enterprise](https://www.munich-enterprise.com/e-rechnung-validator)
 
 ## Weitere MGD-Projekte
 
