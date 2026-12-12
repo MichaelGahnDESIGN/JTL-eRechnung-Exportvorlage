@@ -1,0 +1,128 @@
+name: Publish release 1.0.1
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/release-1.0.1.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-release-1.0.1
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - name: Verify files, package and publish v1.0.1
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import base64
+          import hashlib
+          import io
+          import json
+          import os
+          import urllib.error
+          import urllib.parse
+          import urllib.request
+          import zipfile
+
+          repo = os.environ["GITHUB_REPOSITORY"]
+          sha = os.environ["GITHUB_SHA"]
+          tag = "v1.0.1"
+          base = "https://api.github.com/repos/" + repo
+          token = os.environ["GITHUB_TOKEN"]
+
+          def api(method, url, data=None, binary=False, content_type=None):
+              headers = {
+                  "Authorization": "Bearer " + token,
+                  "Accept": "application/vnd.github+json",
+                  "X-GitHub-Api-Version": "2022-11-28",
+                  "User-Agent": "MGD-XRechnung-Release",
+              }
+              payload = data if binary else (json.dumps(data).encode() if data is not None else None)
+              if payload is not None:
+                  headers["Content-Type"] = content_type or "application/json"
+              req = urllib.request.Request(url, data=payload, headers=headers, method=method)
+              with urllib.request.urlopen(req, timeout=60) as response:
+                  result = response.read()
+                  return json.loads(result) if result else None
+
+          def file_bytes(path):
+              url = base + "/contents/" + urllib.parse.quote(path, safe="/") + "?ref=" + sha
+              result = api("GET", url)
+              if result.get("encoding") != "base64":
+                  raise RuntimeError("Unexpected content encoding: " + path)
+              return base64.b64decode(result["content"])
+
+          paths = [
+              "README.md", "CHANGELOG.md", "RELEASE_NOTES.md",
+              "LICENSE", "THIRD_PARTY_NOTICES.md", "SHA256SUMS",
+              "assets/banner.svg", "assets/mgd-logo.png",
+              "vorlagen/JTL-Wawi-XRechnung-MGD-v1.txt",
+              "vorlagen/JTL-Wawi-XRechnung-MGD-v1.vlg",
+          ]
+          files = {path: file_bytes(path) for path in paths}
+          for line in files["SHA256SUMS"].decode().splitlines():
+              expected, path = line.split(maxsplit=1)
+              if hashlib.sha256(files[path.strip()]).hexdigest() != expected:
+                  raise RuntimeError("Checksum mismatch: " + path)
+          with zipfile.ZipFile(io.BytesIO(files["vorlagen/JTL-Wawi-XRechnung-MGD-v1.vlg"])) as source:
+              if source.testzip() is not None:
+                  raise RuntimeError("Invalid VLG archive")
+          notes = files["RELEASE_NOTES.md"].decode("utf-8")
+          if "Lexware" not in notes or "drei weitere" not in notes:
+              raise RuntimeError("Updated customer test notes are missing")
+          readme = files["README.md"].decode("utf-8")
+          if "[!CAUTION]" not in readme or "kostenpflichtig" not in readme:
+              raise RuntimeError("Warning and support notice are missing")
+
+          archive = io.BytesIO()
+          with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as package:
+              for path, data in files.items():
+                  package.writestr("JTL-XRechnung-1.0.1/" + path, data)
+          assets = {
+              "JTL-XRechnung-1.0.1.zip": (archive.getvalue(), "application/zip"),
+              "JTL-Wawi-XRechnung-MGD-v1.vlg": (files["vorlagen/JTL-Wawi-XRechnung-MGD-v1.vlg"], "application/octet-stream"),
+              "JTL-Wawi-XRechnung-MGD-v1.txt": (files["vorlagen/JTL-Wawi-XRechnung-MGD-v1.txt"], "text/plain"),
+              "SHA256SUMS": (files["SHA256SUMS"], "text/plain"),
+          }
+          try:
+              release = api("GET", base + "/releases/tags/" + tag)
+          except urllib.error.HTTPError as error:
+              if error.code != 404:
+                  raise
+              release = api("POST", base + "/releases", {
+                  "tag_name": tag,
+                  "target_commitish": sha,
+                  "name": "JTL eRechnung Exportvorlage 1.0.1",
+                  "body": notes,
+                  "draft": True,
+                  "prerelease": False,
+              })
+          if not release.get("draft"):
+              print("Release already published; no changes made: " + release["html_url"])
+              raise SystemExit(0)
+
+          upload = release["upload_url"].split("{", 1)[0]
+          existing = {asset["name"]: asset for asset in release.get("assets", [])}
+          for name, (data, content_type) in assets.items():
+              if name in existing:
+                  raise RuntimeError("An existing draft asset requires manual review: " + name)
+              api("POST", upload + "?name=" + urllib.parse.quote(name),
+                  data, binary=True, content_type=content_type)
+              print("Attached: " + name)
+          release = api("PATCH", base + "/releases/" + str(release["id"]), {
+              "draft": False,
+              "make_latest": "true",
+          })
+          print("Published: " + release["html_url"])
+          PY
