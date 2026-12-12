@@ -12,23 +12,51 @@
 </p>
 <!-- /MGD-HEADER -->
 
-# JTL eRechnung Exportvorlage · MGD v1
+<div align="center">
 
-**XRechnungen aus JTL-Wawi mit korrigierter Mengenberechnung, konsistenten Positionsbeträgen und einer verständlichen Einrichtung.**
+# XRechnung für JTL-Wawi
 
-Diese angepasste Exportvorlage erzeugt XRechnungen im Format **CII / UN/CEFACT**. Sie basiert auf der JTL-Standardvorlage und behebt die im untersuchten Vorlagenstand gefundenen Probleme bei Preisbezugsmengen, Rabatten und der Verarbeitung fehlender optionaler Werte.
+**Sauber exportieren. Einfach einrichten. Nachvollziehbar prüfen.**
 
-Eine tatsächlich aus JTL-Wawi exportierte Beispielrechnung wurde am **12.12.2026** im [E-Rechnungs-Validator des Serviceportals Baden-Württemberg](https://erechnungsvalidator.service-bw.de) erfolgreich geprüft: **konform, keine Fehler, keine Warnungen**. Der Nachweis bezieht sich auf diese Rechnung; den genauen Prüfstand findest du [weiter unten](#pruefstand).
+Korrigierte Exportvorlage im Format **XRechnung 3.0 CII / UN/CEFACT**  
+von **Michael Gahn DESIGN** · Version **1.0.1**
 
-Zusätzlich wurden **drei weitere erfolgreiche Praxistests von Kunden zurückgemeldet**. Dabei kamen unter anderem Online-Prüfwerkzeuge, darunter der [E-Rechnungs-Validator von munich enterprise](https://www.munich-enterprise.com/e-rechnung-validator), sowie **Lexware** zum Einsatz. Insgesamt sind damit **fünf erfolgreiche Praxistests** dokumentiert: zwei direkt geprüfte Exportbelege und drei weitere Tests laut Kundenrückmeldung.
+[**Vorlage herunterladen ↓**](vorlagen/JTL-Wawi-XRechnung-MGD-v1.vlg?raw=true) &nbsp;·&nbsp;
+[**Code zum Kopieren**](vorlagen/JTL-Wawi-XRechnung-MGD-v1.txt?raw=true) &nbsp;·&nbsp;
+[**Zur Installation**](#installation)
+
+</div>
+
+---
+
+| 🧮 Korrigierte Berechnung | 🛟 Sicherer Wechsel | ✅ Dokumentierte Praxistests |
+|:---:|:---:|:---:|
+| Preisbezugsmenge, Positionsrabatt<br>und Rundung angepasst | Erst die eigene Vorlage sichern,<br>dann importieren oder Code einfügen | **2 direkt geprüfte Exportbelege**<br>und **3 erfolgreiche Kundenrückmeldungen** |
+
+Eine angepasste JTL-Standardvorlage für deinen Rechnungsalltag: Einzelpreise behalten ihre Genauigkeit, Positionssummen werden mit zwei Nachkommastellen ausgegeben und fehlende optionale Werte werden vor der Textverarbeitung abgefangen.
+
+> [!NOTE]
+> **Prüfstand: fünf erfolgreiche Praxistests.** Zwei JTL-Exportbelege wurden direkt gegen XML-Schema, EN 16931 und XRechnung geprüft. Drei weitere erfolgreiche Tests wurden von Kunden zurückgemeldet, unter anderem mit Online-Prüfwerkzeugen, dem [munich enterprise Validator](https://www.munich-enterprise.com/e-rechnung-validator) und **Lexware**. Eine erzeugte Beispielrechnung bestand außerdem am **12.12.2026** den [service-bw-Validator](https://erechnungsvalidator.service-bw.de): **konform, keine Fehler, keine Warnungen**. [Details zum Prüfstand](#pruefstand)
 
 <p align="center">
+  <a href="#schnellstart">Schnellstart</a> ·
   <a href="#downloads">Downloads</a> ·
-  <a href="#backup">Standardvorlage sichern</a> ·
+  <a href="#backup">Backup</a> ·
   <a href="#installation">Installation</a> ·
-  <a href="#validieren">Rechnung prüfen</a> ·
+  <a href="#validieren">Validierung</a> ·
+  <a href="#pruefstand">Prüfstand</a> ·
   <a href="#impressum">Impressum</a>
 </p>
+
+<a id="schnellstart"></a>
+## In vier Schritten zur ersten XML
+
+| Schritt | Was du tust | Anleitung |
+|:---:|---|---|
+| **01** | Bisherige XRechnungs-Vorlage als `.vlg` sichern | [Backup erstellen](#backup) |
+| **02** | MGD-Vorlage importieren oder den vollständigen Code einfügen | [Vorlage installieren](#installation) |
+| **03** | Einen vorhandenen Beleg als XML exportieren | [Rechnung ausgeben](#exportieren) |
+| **04** | Die fertige XML validieren und das Ergebnis kontrollieren | [Rechnung prüfen](#validieren) |
 
 <a id="downloads"></a>
 ## Downloads
@@ -39,10 +67,13 @@ Zusätzlich wurden **drei weitere erfolgreiche Praxistests von Kunden zurückgem
 | [JTL-Wawi-XRechnung-MGD-v1.txt](vorlagen/JTL-Wawi-XRechnung-MGD-v1.txt?raw=true) | Vollständiger DotLiquid-Code für den Hauptbereich der Exportvorlage |
 | [SHA256SUMS](SHA256SUMS) | Prüfsummen der beiden Vorlagendateien |
 | [CHANGELOG.md](CHANGELOG.md) | Änderungen dieser Veröffentlichung |
+| [RELEASE_NOTES.md](RELEASE_NOTES.md) | Beschreibung der Version 1.0.1 mit aktuellem Prüfstand |
 
 **Download auf GitHub:** Öffne die gewünschte Datei und klicke bei Bedarf auf **Download raw file**. Alternativ kannst du das gesamte Repository über **Code → Download ZIP** herunterladen und entpacken. Eine `.vlg` bleibt für den JTL-Import unverändert; die Repository-ZIP ist keine JTL-Vorlagendatei.
 
-## Was wurde korrigiert?
+<details>
+<summary><strong>🧩 Alle Korrekturen im Detail</strong></summary>
+
 
 | Bereich | Verhalten der MGD-Vorlage |
 |---|---|
@@ -58,6 +89,8 @@ Zusätzlich wurden **drei weitere erfolgreiche Praxistests von Kunden zurückgem
 
 Die JTL-Positions- und Belegwerte bleiben maßgeblich. Die Vorlage ändert keine Rechnung in der Datenbank. Die Verarbeitung erfolgt in JTL-Wawi; die Vorlage enthält keine HTTP-Aufrufe und sendet keine Rechnungsdaten an Michael Gahn DESIGN.
 
+</details>
+
 ## Voraussetzungen
 
 Du benötigst JTL-Wawi mit **Ausgabe 2.0**, Unterstützung für XRechnung 3.0 und Zugriff auf die Druck-/E-Mail-/Exportvorlagen. Die Vorlage verwendet `Report`-Variablen und lesende SQL-Abfragen über `DirectQueryScalar` gegen die vorhandene JTL-Datenbankstruktur.
@@ -67,7 +100,8 @@ Mindestens eine Rechnung muss vorhanden sein, damit JTL die Vorschau mit Belegda
 <a id="backup"></a>
 ## 1. Zuerst die vorhandene Standardvorlage sichern
 
-> **Bitte vor dem Import oder Bearbeiten ausführen.** So kannst du deine bisherige Vorlage einschließlich eigener Anpassungen wiederherstellen.
+> [!IMPORTANT]
+> **Zuerst das Backup, dann die Änderung.** Sichere deine vorhandene Vorlage vor dem Import oder Bearbeiten als `.vlg`. So kannst du auch eigene Anpassungen später wiederherstellen.
 
 1. Öffne in JTL-Wawi **Admin → Druck-/E-Mail-/Exportvorlagen**.
 2. Wähle links unter **Beleg Verkauf → Rechnung** das Vorlagenset aus, das du bisher verwendest.
@@ -128,6 +162,7 @@ Die XML landet damit auf dem Desktop des Windows-Benutzers, unter dem JTL läuft
 
 Bei **Aktion bei vorhandener Datei** ist **Automatische Nummerierung** vorgesehen. So wird eine bereits vorhandene Datei bei einem erneuten Testexport nicht überschrieben.
 
+<a id="exportieren"></a>
 ## 3. Eine Rechnung als XML ausgeben
 
 1. Öffne in JTL den Bereich **Verkauf → Rechnungen**.
@@ -169,12 +204,12 @@ Stand: **12.12.2026**. Öffentliche Version: **1.0.1 / MGD v1**, auf Basis der k
 | Prüfung | Ergebnis |
 |---|---|
 | Verarbeitung in der eingesetzten JTL-Wawi-Installation | Nach Revision 2 ohne den zuvor aufgetretenen Parameteranzahlkonflikt |
-| Zwei tatsächlich aus JTL-Wawi exportierte Rechnungen | XML-Schema, EN 16931 und XRechnung 3.0.2 jeweils ohne gemeldeten Regelverstoß geprüft |
-| Drei weitere Praxistests durch Kunden | Erfolgreiche Tests laut Kundenrückmeldungen; zusätzlich zu den zwei direkt geprüften Exportbelegen |
+| ✅ Zwei direkt geprüfte JTL-Exportbelege | XML-Schema, EN 16931 und XRechnung 3.0.2 jeweils ohne gemeldeten Regelverstoß geprüft |
+| ✅ Drei weitere Praxistests laut Kundenrückmeldung | Erfolgreiche Tests laut Kundenrückmeldungen; zusätzlich zu den zwei direkt geprüften Exportbelegen |
 | Weitere eingesetzte Prüfwerkzeuge | Unter anderem [E-Rechnungs-Validator von munich enterprise](https://www.munich-enterprise.com/e-rechnung-validator) sowie weitere Online-Prüfwerkzeuge, mit positivem Ergebnis laut Kundenrückmeldung |
-| Lexware | Erfolgreicher Test laut Kundenrückmeldung; konkrete Produktvariante, Version und Testablauf wurden nicht dokumentiert |
+| 💬 Lexware | Erfolgreicher Test laut Kundenrückmeldung; konkrete Produktvariante, Version und Testablauf wurden nicht dokumentiert |
 | Praxisfall mit Menge `2` | Preisbezugsmenge `1`, Positionsbetrag und Belegsummen korrekt |
-| E-Rechnungs-Validator service-bw | Eine erzeugte Beispielrechnung am 12.12.2026 als konform bewertet, keine Fehler und keine Warnungen; durch den Anwender mit Screenshot belegt |
+| ✅ E-Rechnungs-Validator service-bw | Eine erzeugte Beispielrechnung am 12.12.2026 als konform bewertet, keine Fehler und keine Warnungen; durch den Anwender mit Screenshot belegt |
 | 16 zusätzliche simulierte Fälle | Schema, EN 16931, XRechnung und Betragsprüfungen erfolgreich, unter anderem Mengen, Rabatt, negative Preise, gemischte Steuersätze und fehlende optionale Werte |
 
 **Einordnung der Rückmeldungen:** Für die drei zusätzlichen Kundentests liegen uns die positiven Rückmeldungen vor; die einzelnen Testbelege und vollständigen Prüfberichte wurden hier nicht selbst nachgeprüft. Daraus wird keine pauschale Freigabe sämtlicher Lexware-Produkte oder Rechnungsfälle abgeleitet.
@@ -185,7 +220,9 @@ Die Simulationen bilden JTL-Daten und SQL-Ergebnisse nach; sie ersetzen keine Pr
 
 Insbesondere gilt: Die Ausgabe von Steuerkategorie `Z` bei einem Steuersatz von `0` ersetzt keine gesonderte Abbildung einer Steuerbefreiung, etwa für Kleinunternehmer. Bei SEPA-Lastschrift müssen zusätzliche Mandats- und Gläubigerdaten passend ergänzt werden.
 
-## Zahlungsarten anpassen
+<details>
+<summary><strong>⚙️ Zahlungsarten und feste Vorgaben anpassen</strong></summary>
+
 
 Am Anfang des Codes steht:
 
@@ -204,6 +241,8 @@ Ein leerer Wert aktiviert die Erkennung. Grundlage ist der Name der ersten Zahlu
 
 Eine feste Vorgabe ist beispielsweise mit `paymentMeansOverride = '68'` möglich. Setze einen festen Code nur in einer Vorlage, die tatsächlich ausschließlich für diese Zahlungsart verwendet wird. Ein positiver offener Betrag benötigt außerdem ein passendes Fälligkeitsdatum oder Zahlungsbedingungen.
 
+</details>
+
 ## Backup wiederherstellen
 
 1. Öffne **Admin → Druck-/E-Mail-/Exportvorlagen** und den Vorlagentyp **Rechnung**.
@@ -218,7 +257,9 @@ Eine feste Vorgabe ist beispielsweise mit `paymentMeansOverride = '68'` möglich
 
 Bitte lade keine echten Kundenrechnungen, Zugangsdaten, Zahlungsreferenzen oder Datenbank-Backups öffentlich hoch. Ein anonymisiertes Beispiel und die relevanten Prüfmeldungen genügen meist.
 
-## Offizielle Dokumentation
+<details>
+<summary><strong>📚 Offizielle Dokumentation und weiterführende Links</strong></summary>
+
 
 Die Installation und Sicherung orientieren sich an diesen JTL-Anleitungen:
 
@@ -228,6 +269,8 @@ Die Installation und Sicherung orientieren sich an diesen JTL-Anleitungen:
 - [XRechnungen ausstellen und validieren](https://guide.jtl-software.com/jtl-wawi/verkauf/xrechnungen-ausstellen/)
 - [E-Rechnungs-Validator Baden-Württemberg](https://erechnungsvalidator.service-bw.de)
 - [E-Rechnungs-Validator von munich enterprise](https://www.munich-enterprise.com/e-rechnung-validator)
+
+</details>
 
 ## Weitere MGD-Projekte
 
@@ -241,6 +284,12 @@ Weitere Angebote findest du auf [michael-gahn.de](https://michael-gahn.de) und i
 
 <!-- MGD-LEGAL -->
 ---
+
+> [!CAUTION]
+> **Nutzung auf eigene Gefahr**
+>
+> Prüfe vor dem produktiven Einsatz, ob die Vorlage zu deiner JTL-Wawi-Version und deinen Rechnungsfällen passt. Sichere vorher deine vorhandene Vorlage und validiere die erzeugten XML-Dateien. Die dokumentierten Tests garantieren nicht, dass jeder Geschäftsfall fehlerfrei abgebildet wird. Die Vorlage ersetzt keine steuerliche oder rechtliche Beratung.
+
 
 <a id="lizenz"></a>
 ## Lizenz
