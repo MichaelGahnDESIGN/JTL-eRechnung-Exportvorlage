@@ -12,7 +12,9 @@ Korrigierte XRechnungs-Exportvorlage für JTL-Wawi im Format XRechnung 3.0 CII /
 
 ### Prüfstand
 
-Zwei echte JTL-Exportbelege wurden lokal erfolgreich gegen XML-Schema, EN 16931 und XRechnung 3.0.2 geprüft. Eine erzeugte Beispielrechnung wurde am 12.12.2026 zusätzlich im [service-bw-Validator](https://erechnungsvalidator.service-bw.de) als konform bewertet, ohne Fehler und Warnungen. Zusätzlich wurden 16 simulierte Fälle geprüft. Das ist keine Zertifizierung sämtlicher Rechnungsfälle oder Wawi-Versionen.
+Zwei echte JTL-Exportbelege wurden lokal erfolgreich gegen XML-Schema, EN 16931 und XRechnung 3.0.2 geprüft. Eine erzeugte Beispielrechnung wurde am 12.12.2026 zusätzlich im [service-bw-Validator](https://erechnungsvalidator.service-bw.de) als konform bewertet, ohne Fehler und Warnungen. Zusätzlich wurden **drei weitere erfolgreiche Praxistests von Kunden zurückgemeldet**. Dabei kamen unter anderem Online-Prüfwerkzeuge, darunter der [E-Rechnungs-Validator von munich enterprise](https://www.munich-enterprise.com/e-rechnung-validator), sowie **Lexware** zum Einsatz. Insgesamt sind damit **fünf erfolgreiche Praxistests** dokumentiert: zwei direkt geprüfte Exportbelege und drei weitere Tests laut Kundenrückmeldung. Die drei zusätzlichen Kundentests beruhen auf Rückmeldungen und wurden hier nicht anhand vollständiger Prüfberichte nachgeprüft. Die konkrete Lexware-Produktvariante und Version wurden nicht dokumentiert.
+
+Zusätzlich wurden 16 simulierte Fälle geprüft. Das ist keine Zertifizierung sämtlicher Rechnungsfälle oder Wawi-Versionen.
 
 ### Installation
 
