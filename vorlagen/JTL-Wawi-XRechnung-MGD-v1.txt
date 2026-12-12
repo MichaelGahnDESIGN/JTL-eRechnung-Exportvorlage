@@ -1,0 +1,406 @@
+<?xml version="1.0" encoding="UTF-8"?>
+{%- comment -%}
+JTL-Wawi XRechnung 3.0 CII. Korrigierte Vorlage, Stand 12.12.2026, Revision 2.
+Fuer den Hauptbereich der Exportvorlage, Ausgabe 2.0.
+Revision 2: String-Filter erhalten vorab mit capture normalisierte Textwerte.
+Filterketten sind in einzelne Aufrufe aufgeteilt; keine Plus-Konvertierung auf SQL-Ergebnissen.
+Die JTL-Laufzeit selbst muss nach dem Einfuegen weiterhin geprueft werden.
+Einzelpreise: 8 Nachkommastellen; Geldsummen: 2 Nachkommastellen.
+JTL-Positions- und Belegsummen bleiben massgeblich.
+Negative Einzelpreise werden mit positiver Preisangabe und umgekehrter Menge ausgegeben.
+Steuerfaelle wie in der Ausgangsvorlage: normal, Export, IGL, ReverseCharge.
+Steuerbefreiungen wie Kleinunternehmer und besondere Gutscheinfaelle separat pruefen.
+Zahlungsart: 1 = nicht spezifiziert. Nur eindeutig erkannte Zahlungsarten werden zugeordnet.
+Eine feste Zahlungsart kann mit paymentMeansOverride eingestellt werden, z.B. '68' fuer PayPal.
+Leerer Override aktiviert die Erkennung. Fuer SEPA-Lastschrift ist eine eigene Mandatsabbildung erforderlich.
+{%- endcomment -%}
+{%- assign paymentMeansOverride = '' -%}
+{%- assign lineSum = 0.0 -%}
+{%- assign vatSum = 0.0 -%}
+{%- assign prepaid = 0.0 -%}
+{%- assign invoiceType = 380 -%}
+{%- capture exemption -%}{{ Report.ExemptFromVAT }}{%- endcapture -%}
+{%- assign fixedTaxCategory = '' -%}
+{%- assign exemptionReason = '' -%}
+{%- if exemption == 'ExemptFromVATnotEU' -%}
+  {%- assign fixedTaxCategory = 'G' -%}
+  {%- assign exemptionReason = 'Steuerfreie Ausfuhrlieferung' -%}
+{%- elsif exemption == 'IGL' -%}
+  {%- assign fixedTaxCategory = 'K' -%}
+  {%- assign exemptionReason = 'Steuerfreie innergemeinschaftliche Lieferung' -%}
+{%- elsif exemption == 'ReverseCharge' -%}
+  {%- assign fixedTaxCategory = 'AE' -%}
+  {%- assign exemptionReason = 'Steuerschuldnerschaft des Leistungsempfängers (Reverse charge)' -%}
+{%- endif -%}
+{%- capture query -%}
+SELECT nRechnungTyp FROM Rechnung.tRechnungEckdaten
+WHERE kRechnung = {{ Report.InternalId | SqlEscape }}
+{%- endcapture -%}
+{%- assign rechnungstyp = query -%}
+{%- assign rechnungstyp = rechnungstyp | DirectQueryScalar -%}
+{%- if rechnungstyp == 1 or rechnungstyp == 3 -%}
+  {%- assign invoiceType = 326 -%}
+{%- elsif rechnungstyp == 2 -%}
+  {%- assign invoiceType = 385 -%}
+{%- endif -%}
+{%- capture query -%}
+SELECT TOP (1)
+BuyerReference.cValue
+FROM Rechnung.tRechnung
+LEFT JOIN Verkauf.tAuftragRechnung ON tAuftragRechnung.kRechnung = tRechnung.kRechnung
+OUTER APPLY
+(
+SELECT
+CASE WHEN tBestellungAttribute.cName = 'Leitweg-ID' THEN 2 ELSE 1 END AS nPriority,
+tBestellungAttribute.cValue
+FROM dbo.tBestellungAttribute
+WHERE
+tBestellungAttribute.kBestellung = tAuftragRechnung.kAuftrag
+AND tBestellungAttribute.cName IN ('Leitweg-ID', 'BuyerReference')
+AND LEN(ISNULL(tBestellungAttribute.cValue, '')) > 0
+UNION ALL
+SELECT
+CASE WHEN tAttributSprache.cName = 'Leitweg-ID' THEN 4 ELSE 3 END AS nPriority,
+tKundeEigenesFeld.cWertVarchar AS cValue
+FROM Kunde.tKundeEigenesFeld
+JOIN dbo.tAttributSprache ON tKundeEigenesFeld.kAttribut = tAttributSprache.kAttribut
+WHERE
+tKundeEigenesFeld.kKunde = tRechnung.kKunde
+AND tAttributSprache.cName IN ('Leitweg-ID', 'BuyerReference')
+AND LEN(ISNULL(tKundeEigenesFeld.cWertVarchar, '')) > 0
+UNION ALL
+SELECT
+5 AS nPriority,
+tkunde.cKundenNr AS cValue
+FROM dbo.tkunde
+WHERE tkunde.kKunde = tRechnung.kKunde
+) AS BuyerReference
+WHERE tRechnung.kRechnung = {{ Report.InternalId | SqlEscape }}
+ORDER BY BuyerReference.nPriority ASC;
+{%- endcapture -%}
+{%- capture buyerReference -%}{{ query }}{%- endcapture -%}
+{%- assign buyerReference = buyerReference | DirectQueryScalar -%}
+{%- capture buyerReference -%}{{ buyerReference }}{%- endcapture -%}
+{%- assign buyerReference = buyerReference | Trim -%}
+{%- capture buyerName -%}
+{%- if Report.InvoiceBillToAddress.Company != null and Report.InvoiceBillToAddress.Company != '' -%}
+{{ Report.InvoiceBillToAddress.Company }} {{ Report.InvoiceBillToAddress.CompanySupplement }}
+{%- else -%}
+{{ Report.InvoiceBillToAddress.Title }} {{ Report.InvoiceBillToAddress.FirstName }} {{ Report.InvoiceBillToAddress.LastName }}
+{%- endif -%}
+{%- endcapture -%}
+{%- capture shipName -%}
+{%- if Report.InvoiceShipToAddress.Company != null and Report.InvoiceShipToAddress.Company != '' -%}
+{{ Report.InvoiceShipToAddress.Company }} {{ Report.InvoiceShipToAddress.CompanySupplement }}
+{%- else -%}
+{{ Report.InvoiceShipToAddress.Title }} {{ Report.InvoiceShipToAddress.FirstName }} {{ Report.InvoiceShipToAddress.LastName }}
+{%- endif -%}
+{%- endcapture -%}
+{%- capture sellerVatId -%}{{ Report.ValueAddedTaxId }}{%- endcapture -%}
+{%- assign sellerVatId = sellerVatId | Replace: ' ', '' -%}
+{%- assign sellerVatId = sellerVatId | Trim -%}
+{%- capture buyerVatId -%}{{ Report.InvoiceBillToAddress.ValueAddedTaxId }}{%- endcapture -%}
+{%- assign buyerVatId = buyerVatId | Replace: ' ', '' -%}
+{%- assign buyerVatId = buyerVatId | Trim -%}
+{%- capture sellerTaxId -%}{{ Report.Company.FederalTaxId }}{%- endcapture -%}
+{%- assign sellerTaxId = sellerTaxId | Trim -%}
+{%- capture sellerContact -%}{{ Report.Company.ManagingDirector }}{%- endcapture -%}
+{%- assign sellerContact = sellerContact | Trim -%}
+{%- if sellerContact == '' -%}
+  {%- assign sellerContact = Report.Company.CompanyName -%}
+{%- endif -%}
+{%- assign serviceDate = '' -%}
+{%- if Report.ServiceDate != null -%}
+{%- assign serviceDate = Report.ServiceDate | Datum: 'yyyyMMdd' -%}
+{%- endif -%}
+{%- assign firstPayment = null -%}
+{%- if Report.InvoicePayments != null -%}
+{%- assign firstPayment = Report.InvoicePayments | First -%}
+{%- endif -%}
+{%- capture paymentName -%}{{ firstPayment.Name }}{%- endcapture -%}
+{%- assign paymentName = paymentName | Trim -%}
+{%- capture paymentNameLower -%}{{ paymentName }}{%- endcapture -%}
+{%- assign paymentNameLower = paymentNameLower | Downcase -%}
+{%- capture commentLower -%}{{ Report.Comment }}{%- endcapture -%}
+{%- assign commentLower = commentLower | Trim -%}
+{%- assign commentLower = commentLower | Downcase -%}
+{%- assign paymentMeansCode = '1' -%}
+{%- if paymentNameLower contains 'paypal' -%}
+  {%- assign paymentMeansCode = '68' -%}
+{%- elsif paymentNameLower == 'überweisung' or paymentNameLower == 'sepa-überweisung' or paymentNameLower == 'vorkasse' -%}
+  {%- assign paymentMeansCode = '58' -%}
+{%- elsif paymentNameLower == 'bar' or paymentNameLower == 'barzahlung' -%}
+  {%- assign paymentMeansCode = '10' -%}
+{%- elsif paymentName == '' and commentLower == 'paypal checkout' -%}
+  {%- assign paymentMeansCode = '68' -%}
+  {%- assign paymentName = 'PayPal Checkout' -%}
+{%- elsif paymentName == '' and commentLower == 'paypal' -%}
+  {%- assign paymentMeansCode = '68' -%}
+  {%- assign paymentName = 'PayPal' -%}
+{%- endif -%}
+{%- if paymentMeansOverride != '' -%}
+  {%- assign paymentMeansCode = paymentMeansOverride -%}
+{%- endif -%}
+{%- capture iban -%}{{ Company.IBAN }}{%- endcapture -%}
+{%- assign iban = iban | Replace: ' ', '' -%}
+{%- assign iban = iban | Trim -%}
+{%- capture bic -%}{{ Company.BIC }}{%- endcapture -%}
+{%- assign bic = bic | Replace: ' ', '' -%}
+{%- assign bic = bic | Trim -%}
+<rsm:CrossIndustryInvoice xmlns:rsm="urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100" xmlns:ram="urn:un:unece:uncefact:data:standard:ReusableAggregateBusinessInformationEntity:100" xmlns:qdt="urn:un:unece:uncefact:data:standard:QualifiedDataType:100" xmlns:udt="urn:un:unece:uncefact:data:standard:UnqualifiedDataType:100">
+  <rsm:ExchangedDocumentContext>
+    <ram:BusinessProcessSpecifiedDocumentContextParameter>
+      <ram:ID>urn:fdc:peppol.eu:2017:poacc:billing:01:1.0</ram:ID>
+    </ram:BusinessProcessSpecifiedDocumentContextParameter>
+    <ram:GuidelineSpecifiedDocumentContextParameter>
+      <ram:ID>urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0</ram:ID>
+    </ram:GuidelineSpecifiedDocumentContextParameter>
+  </rsm:ExchangedDocumentContext>
+  <rsm:ExchangedDocument>
+    <ram:ID>{{ Report.InvoiceNumber | XmlEscape }}</ram:ID>
+    <ram:TypeCode>{{ invoiceType }}</ram:TypeCode>
+    <ram:IssueDateTime><udt:DateTimeString format="102">{{ Report.CreationDate | Datum: 'yyyyMMdd' }}</udt:DateTimeString></ram:IssueDateTime>
+    {%- if Report.Comment != null and Report.Comment != '' -%}
+    <ram:IncludedNote><ram:Content>{{ Report.Comment | XmlEscape }}</ram:Content><ram:SubjectCode>SUR</ram:SubjectCode></ram:IncludedNote>
+    {%- endif -%}
+  </rsm:ExchangedDocument>
+  <rsm:SupplyChainTradeTransaction>
+    {%- for position in Report.InvoicePosition -%}
+    {%- comment -%} Keine Position wegen eines negativen Preises verwerfen. {%- endcomment -%}
+    {%- assign quantity = position.Quantity -%}
+    {%- assign grossPrice = position.NetPricePerUnit -%}
+    {%- if grossPrice < 0 -%}
+      {%- assign grossPrice = grossPrice -%}
+{%- assign grossPrice = grossPrice | Times: -1 -%}
+      {%- assign quantity = quantity -%}
+{%- assign quantity = quantity | Times: -1 -%}
+    {%- endif -%}
+    {%- assign grossPrice = grossPrice -%}
+{%- assign grossPrice = grossPrice | Round: 8 -%}
+    {%- assign discount = position.DiscountRate -%}
+{%- assign discount = discount | DividedBy: 100.0 -%}
+    {%- assign priceDiscount = grossPrice -%}
+{%- assign priceDiscount = priceDiscount | Times: discount -%}
+{%- assign priceDiscount = priceDiscount | Round: 8 -%}
+    {%- assign netPrice = grossPrice -%}
+{%- assign netPrice = netPrice | Minus: priceDiscount -%}
+{%- assign netPrice = netPrice | Round: 8 -%}
+    {%- assign lineNet = position.TotalNetPrice -%}
+{%- assign lineNet = lineNet | Round: 2 -%}
+    {%- if fixedTaxCategory != '' -%}
+      {%- assign lineNet = position.TotalGrossPrice -%}
+{%- assign lineNet = lineNet | Round: 2 -%}
+      {%- assign category = fixedTaxCategory -%}
+      {%- assign rate = 0 -%}
+    {%- else -%}
+      {%- assign rate = position.VATRate -%}
+      {%- assign category = 'S' -%}
+      {%- if rate == 0 -%}{%- assign category = 'Z' -%}{%- endif -%}
+    {%- endif -%}
+    {%- assign lineSum = lineSum -%}
+{%- assign lineSum = lineSum | Plus: lineNet -%}
+    <ram:IncludedSupplyChainTradeLineItem>
+      <ram:AssociatedDocumentLineDocument><ram:LineID>{{ forloop.index }}</ram:LineID></ram:AssociatedDocumentLineDocument>
+      <ram:SpecifiedTradeProduct>
+        {%- if position.SKU != null and position.SKU != '' -%}
+        <ram:SellerAssignedID>{{ position.SKU | XmlEscape }}</ram:SellerAssignedID>
+        {%- endif -%}
+        <ram:Name>{{ position.Name | XmlEscape }}</ram:Name>
+        {%- if position.Note != null and position.Note != '' -%}
+        <ram:Description>{{ position.Note | XmlEscape }}</ram:Description>
+        {%- endif -%}
+      </ram:SpecifiedTradeProduct>
+      <ram:SpecifiedLineTradeAgreement>
+        <ram:GrossPriceProductTradePrice>
+          <ram:ChargeAmount>{{ grossPrice | Nummer: '0.00000000', 'en-US' }}</ram:ChargeAmount>
+          <ram:BasisQuantity unitCode="C62">1</ram:BasisQuantity>
+          {%- if priceDiscount > 0 -%}
+          <ram:AppliedTradeAllowanceCharge>
+            <ram:ChargeIndicator><udt:Indicator>false</udt:Indicator></ram:ChargeIndicator>
+            <ram:ActualAmount>{{ priceDiscount | Nummer: '0.00000000', 'en-US' }}</ram:ActualAmount>
+          </ram:AppliedTradeAllowanceCharge>
+          {%- endif -%}
+        </ram:GrossPriceProductTradePrice>
+        <ram:NetPriceProductTradePrice>
+          <ram:ChargeAmount>{{ netPrice | Nummer: '0.00000000', 'en-US' }}</ram:ChargeAmount>
+          <ram:BasisQuantity unitCode="C62">1</ram:BasisQuantity>
+        </ram:NetPriceProductTradePrice>
+      </ram:SpecifiedLineTradeAgreement>
+      <ram:SpecifiedLineTradeDelivery><ram:BilledQuantity unitCode="C62">{{ quantity | Nummer: '0.################', 'en-US' }}</ram:BilledQuantity></ram:SpecifiedLineTradeDelivery>
+      <ram:SpecifiedLineTradeSettlement>
+        <ram:ApplicableTradeTax><ram:TypeCode>VAT</ram:TypeCode><ram:CategoryCode>{{ category }}</ram:CategoryCode><ram:RateApplicablePercent>{{ rate | Nummer: '0.00', 'en-US' }}</ram:RateApplicablePercent></ram:ApplicableTradeTax>
+        <ram:SpecifiedTradeSettlementLineMonetarySummation><ram:LineTotalAmount>{{ lineNet | Nummer: '0.00', 'en-US' }}</ram:LineTotalAmount></ram:SpecifiedTradeSettlementLineMonetarySummation>
+      </ram:SpecifiedLineTradeSettlement>
+    </ram:IncludedSupplyChainTradeLineItem>
+    {%- endfor -%}
+    <ram:ApplicableHeaderTradeAgreement>
+      <ram:BuyerReference>{{ buyerReference | XmlEscape }}</ram:BuyerReference>
+      <ram:SellerTradeParty>
+        <ram:Name>{{ Report.Company.CompanyName | XmlEscape }}</ram:Name>
+        <ram:DefinedTradeContact>
+          <ram:PersonName>{{ sellerContact | XmlEscape }}</ram:PersonName>
+          <ram:TelephoneUniversalCommunication><ram:CompleteNumber>{%- capture xmlText1 -%}{{ Report.Company.Phone }}{%- endcapture -%}{%- assign xmlText1 = xmlText1 | Trim -%}{{ xmlText1 | XmlEscape }}</ram:CompleteNumber></ram:TelephoneUniversalCommunication>
+          <ram:EmailURIUniversalCommunication><ram:URIID>{%- capture xmlText2 -%}{{ Report.Company.Email }}{%- endcapture -%}{%- assign xmlText2 = xmlText2 | Trim -%}{{ xmlText2 | XmlEscape }}</ram:URIID></ram:EmailURIUniversalCommunication>
+        </ram:DefinedTradeContact>
+        <ram:PostalTradeAddress>
+          <ram:PostcodeCode>{%- capture xmlText3 -%}{{ Report.Company.PostalCode }}{%- endcapture -%}{%- assign xmlText3 = xmlText3 | Trim -%}{{ xmlText3 | XmlEscape }}</ram:PostcodeCode>
+          <ram:LineOne>{{ Report.Company.Address | XmlEscape }}</ram:LineOne>
+          <ram:CityName>{{ Report.Company.City | XmlEscape }}</ram:CityName>
+          <ram:CountryID>{%- capture xmlText4 -%}{{ Report.Company.CountryISO }}{%- endcapture -%}{%- assign xmlText4 = xmlText4 | Trim -%}{{ xmlText4 | XmlEscape }}</ram:CountryID>
+        </ram:PostalTradeAddress>
+        <ram:URIUniversalCommunication><ram:URIID schemeID="EM">{%- capture xmlText5 -%}{{ Report.Company.Email }}{%- endcapture -%}{%- assign xmlText5 = xmlText5 | Trim -%}{{ xmlText5 | XmlEscape }}</ram:URIID></ram:URIUniversalCommunication>
+        {%- if sellerVatId != '' -%}
+        <ram:SpecifiedTaxRegistration><ram:ID schemeID="VA">{{ sellerVatId | XmlEscape }}</ram:ID></ram:SpecifiedTaxRegistration>
+        {%- elsif sellerTaxId != '' -%}
+        <ram:SpecifiedTaxRegistration><ram:ID schemeID="FC">{{ sellerTaxId | XmlEscape }}</ram:ID></ram:SpecifiedTaxRegistration>
+        {%- endif -%}
+      </ram:SellerTradeParty>
+      <ram:BuyerTradeParty>
+        {%- if Report.Customer.CustomerNumber != null and Report.Customer.CustomerNumber != '' -%}
+        <ram:ID>{{ Report.Customer.CustomerNumber | XmlEscape }}</ram:ID>
+        {%- endif -%}
+        <ram:Name>{%- capture xmlText6 -%}{{ buyerName }}{%- endcapture -%}{%- assign xmlText6 = xmlText6 | Trim -%}{{ xmlText6 | XmlEscape }}</ram:Name>
+        <ram:PostalTradeAddress>
+          <ram:PostcodeCode>{%- capture xmlText7 -%}{{ Report.InvoiceBillToAddress.PostalCode }}{%- endcapture -%}{%- assign xmlText7 = xmlText7 | Trim -%}{{ xmlText7 | XmlEscape }}</ram:PostcodeCode>
+          <ram:LineOne>{{ Report.InvoiceBillToAddress.Address | XmlEscape }}</ram:LineOne>
+          {%- if Report.InvoiceBillToAddress.AddressSupplement != null and Report.InvoiceBillToAddress.AddressSupplement != '' -%}
+          <ram:LineTwo>{{ Report.InvoiceBillToAddress.AddressSupplement | XmlEscape }}</ram:LineTwo>
+          {%- endif -%}
+          <ram:CityName>{{ Report.InvoiceBillToAddress.City | XmlEscape }}</ram:CityName>
+          <ram:CountryID>{%- capture xmlText8 -%}{{ Report.InvoiceBillToAddress.CountryISO }}{%- endcapture -%}{%- assign xmlText8 = xmlText8 | Trim -%}{{ xmlText8 | XmlEscape }}</ram:CountryID>
+          {%- if Report.InvoiceBillToAddress.State != null and Report.InvoiceBillToAddress.State != '' -%}
+          <ram:CountrySubDivisionName>{{ Report.InvoiceBillToAddress.State | XmlEscape }}</ram:CountrySubDivisionName>
+          {%- endif -%}
+        </ram:PostalTradeAddress>
+        <ram:URIUniversalCommunication><ram:URIID schemeID="EM">{%- capture xmlText9 -%}{{ Report.InvoiceBillToAddress.EmailAddress }}{%- endcapture -%}{%- assign xmlText9 = xmlText9 | Trim -%}{{ xmlText9 | XmlEscape }}</ram:URIID></ram:URIUniversalCommunication>
+        {%- if buyerVatId != '' -%}
+          {%- capture query -%}SELECT ISNUMERIC('{{ buyerVatId | SqlEscape }}'){%- endcapture -%}
+          {%- assign numericBuyerTaxId = query -%}
+{%- assign numericBuyerTaxId = numericBuyerTaxId | DirectQueryScalar -%}
+          {%- if numericBuyerTaxId == 0 -%}
+          <ram:SpecifiedTaxRegistration><ram:ID schemeID="VA">{{ buyerVatId | XmlEscape }}</ram:ID></ram:SpecifiedTaxRegistration>
+          {%- else -%}
+          <ram:SpecifiedTaxRegistration><ram:ID schemeID="FC">{{ buyerVatId | XmlEscape }}</ram:ID></ram:SpecifiedTaxRegistration>
+          {%- endif -%}
+        {%- endif -%}
+      </ram:BuyerTradeParty>
+      {%- if Report.SalesOrderNumbers != null and Report.SalesOrderNumbers != '' -%}
+      <ram:SellerOrderReferencedDocument><ram:IssuerAssignedID>{{ Report.SalesOrderNumbers | XmlEscape }}</ram:IssuerAssignedID></ram:SellerOrderReferencedDocument>
+      {%- endif -%}
+    </ram:ApplicableHeaderTradeAgreement>
+    <ram:ApplicableHeaderTradeDelivery>
+      {%- if Report.InvoiceShipToAddress != null and Report.InvoiceShipToAddress.CountryISO != null and Report.InvoiceShipToAddress.CountryISO != '' -%}
+      <ram:ShipToTradeParty>
+        <ram:Name>{%- capture xmlText10 -%}{{ shipName }}{%- endcapture -%}{%- assign xmlText10 = xmlText10 | Trim -%}{{ xmlText10 | XmlEscape }}</ram:Name>
+        <ram:PostalTradeAddress>
+          <ram:PostcodeCode>{%- capture xmlText11 -%}{{ Report.InvoiceShipToAddress.PostalCode }}{%- endcapture -%}{%- assign xmlText11 = xmlText11 | Trim -%}{{ xmlText11 | XmlEscape }}</ram:PostcodeCode>
+          <ram:LineOne>{{ Report.InvoiceShipToAddress.Address | XmlEscape }}</ram:LineOne>
+          {%- if Report.InvoiceShipToAddress.AddressSupplement != null and Report.InvoiceShipToAddress.AddressSupplement != '' -%}
+          <ram:LineTwo>{{ Report.InvoiceShipToAddress.AddressSupplement | XmlEscape }}</ram:LineTwo>
+          {%- endif -%}
+          <ram:CityName>{{ Report.InvoiceShipToAddress.City | XmlEscape }}</ram:CityName>
+          <ram:CountryID>{%- capture xmlText12 -%}{{ Report.InvoiceShipToAddress.CountryISO }}{%- endcapture -%}{%- assign xmlText12 = xmlText12 | Trim -%}{{ xmlText12 | XmlEscape }}</ram:CountryID>
+          {%- if Report.InvoiceShipToAddress.State != null and Report.InvoiceShipToAddress.State != '' -%}
+          <ram:CountrySubDivisionName>{{ Report.InvoiceShipToAddress.State | XmlEscape }}</ram:CountrySubDivisionName>
+          {%- endif -%}
+        </ram:PostalTradeAddress>
+      </ram:ShipToTradeParty>
+      {%- endif -%}
+      {%- if serviceDate != '' and serviceDate != '00010101' -%}
+      <ram:ActualDeliverySupplyChainEvent><ram:OccurrenceDateTime><udt:DateTimeString format="102">{{ serviceDate }}</udt:DateTimeString></ram:OccurrenceDateTime></ram:ActualDeliverySupplyChainEvent>
+      {%- endif -%}
+    </ram:ApplicableHeaderTradeDelivery>
+    <ram:ApplicableHeaderTradeSettlement>
+      {%- if firstPayment.ExternalTransactionId != null and firstPayment.ExternalTransactionId != '' -%}
+      <ram:PaymentReference>{{ firstPayment.ExternalTransactionId | XmlEscape }}</ram:PaymentReference>
+      {%- endif -%}
+      <ram:InvoiceCurrencyCode>{%- capture xmlText13 -%}{{ Report.CurrencyISO }}{%- endcapture -%}{%- assign xmlText13 = xmlText13 | Trim -%}{{ xmlText13 | XmlEscape }}</ram:InvoiceCurrencyCode>
+      <ram:SpecifiedTradeSettlementPaymentMeans>
+        <ram:TypeCode>{{ paymentMeansCode }}</ram:TypeCode>
+        {%- if paymentName != '' -%}<ram:Information>{{ paymentName | XmlEscape }}</ram:Information>{%- endif -%}
+        {%- if paymentMeansCode == '58' or paymentMeansCode == '30' -%}
+          {%- if iban != '' -%}
+          <ram:PayeePartyCreditorFinancialAccount><ram:IBANID>{{ iban | XmlEscape }}</ram:IBANID></ram:PayeePartyCreditorFinancialAccount>
+          {%- if bic != '' -%}<ram:PayeeSpecifiedCreditorFinancialInstitution><ram:BICID>{{ bic | XmlEscape }}</ram:BICID></ram:PayeeSpecifiedCreditorFinancialInstitution>{%- endif -%}
+          {%- endif -%}
+        {%- endif -%}
+      </ram:SpecifiedTradeSettlementPaymentMeans>
+      {%- for totals in Report.TotalsInvoice -%}
+        {%- assign taxAmount = totals.VATSum -%}
+{%- assign taxAmount = taxAmount | Round: 2 -%}
+        {%- assign taxBasis = totals.NetPriceTotal -%}
+{%- assign taxBasis = taxBasis | Round: 2 -%}
+        {%- assign category = 'S' -%}
+        {%- assign rate = totals.VATRate -%}
+        {%- if rate == 0 -%}{%- assign category = 'Z' -%}{%- endif -%}
+        {%- if fixedTaxCategory != '' -%}
+          {%- assign taxAmount = 0 -%}
+          {%- assign taxBasis = totals.GrossPriceTotal -%}
+{%- assign taxBasis = taxBasis | Round: 2 -%}
+          {%- assign category = fixedTaxCategory -%}
+          {%- assign rate = 0 -%}
+        {%- endif -%}
+        {%- assign vatSum = vatSum -%}
+{%- assign vatSum = vatSum | Plus: taxAmount -%}
+      <ram:ApplicableTradeTax>
+        <ram:CalculatedAmount>{{ taxAmount | Nummer: '0.00', 'en-US' }}</ram:CalculatedAmount>
+        <ram:TypeCode>VAT</ram:TypeCode>
+        {%- if exemptionReason != '' -%}<ram:ExemptionReason>{{ exemptionReason | XmlEscape }}</ram:ExemptionReason>{%- endif -%}
+        <ram:BasisAmount>{{ taxBasis | Nummer: '0.00', 'en-US' }}</ram:BasisAmount>
+        <ram:CategoryCode>{{ category }}</ram:CategoryCode>
+        <ram:RateApplicablePercent>{{ rate | Nummer: '0.00', 'en-US' }}</ram:RateApplicablePercent>
+      </ram:ApplicableTradeTax>
+      {%- endfor -%}
+      {%- capture query -%}
+      SELECT nSkontoInTage FROM Rechnung.tRechnung WHERE kRechnung = {{ Report.InternalId | SqlEscape }}
+      {%- endcapture -%}
+      {%- assign skontoDays = query -%}
+{%- assign skontoDays = skontoDays | DirectQueryScalar -%}
+{%- if skontoDays == null or skontoDays == '' -%}{%- assign skontoDays = 0 -%}{%- endif -%}
+      {%- capture query -%}
+      SELECT fSkonto FROM Rechnung.tRechnung WHERE kRechnung = {{ Report.InternalId | SqlEscape }}
+      {%- endcapture -%}
+      {%- assign skontoPercent = query -%}
+{%- assign skontoPercent = skontoPercent | DirectQueryScalar -%}
+{%- if skontoPercent == null or skontoPercent == '' -%}{%- assign skontoPercent = 0 -%}{%- endif -%}
+      {%- assign dueDate = '' -%}
+{%- if Report.InvoicePaymentInformation.TransferDueDate != null -%}
+{%- assign dueDate = Report.InvoicePaymentInformation.TransferDueDate | Datum: 'yyyyMMdd' -%}
+{%- endif -%}
+      {%- if skontoDays > 0 and skontoPercent > 0 or dueDate != '' and dueDate != '00010101' -%}
+      <ram:SpecifiedTradePaymentTerms>
+        {%- if skontoDays > 0 and skontoPercent > 0 -%}
+        <ram:Description>#SKONTO#TAGE={{ skontoDays | Nummer: '0', 'en-US' }}#PROZENT={{ skontoPercent | Nummer: '0.00', 'en-US' }}#
+</ram:Description>
+        {%- endif -%}
+        {%- if dueDate != '' and dueDate != '00010101' -%}
+        <ram:DueDateDateTime><udt:DateTimeString format="102">{{ dueDate }}</udt:DateTimeString></ram:DueDateDateTime>
+        {%- endif -%}
+      </ram:SpecifiedTradePaymentTerms>
+      {%- endif -%}
+      {%- for payment in Report.InvoicePayments -%}
+        {%- assign prepaid = prepaid -%}
+{%- assign prepaid = prepaid | Plus: payment.Value -%}
+      {%- endfor -%}
+      {%- assign prepaid = prepaid -%}
+{%- assign prepaid = prepaid | Round: 2 -%}
+      {%- assign netTotal = Report.TotalNetPrice -%}
+{%- assign netTotal = netTotal | Round: 2 -%}
+      {%- if fixedTaxCategory != '' -%}{%- assign netTotal = Report.TotalGrossPrice -%}
+{%- assign netTotal = netTotal | Round: 2 -%}{%- endif -%}
+      {%- assign grossTotal = Report.TotalGrossPrice -%}
+{%- assign grossTotal = grossTotal | Round: 2 -%}
+      {%- assign dueTotal = grossTotal -%}
+{%- assign dueTotal = dueTotal | Minus: prepaid -%}
+{%- assign dueTotal = dueTotal | Round: 2 -%}
+      <ram:SpecifiedTradeSettlementHeaderMonetarySummation>
+        <ram:LineTotalAmount>{{ lineSum | Nummer: '0.00', 'en-US' }}</ram:LineTotalAmount>
+        <ram:TaxBasisTotalAmount>{{ netTotal | Nummer: '0.00', 'en-US' }}</ram:TaxBasisTotalAmount>
+        <ram:TaxTotalAmount currencyID="{%- capture xmlText14 -%}{{ Report.CurrencyISO }}{%- endcapture -%}{%- assign xmlText14 = xmlText14 | Trim -%}{{ xmlText14 | XmlEscape }}">{{ vatSum | Nummer: '0.00', 'en-US' }}</ram:TaxTotalAmount>
+        <ram:GrandTotalAmount>{{ grossTotal | Nummer: '0.00', 'en-US' }}</ram:GrandTotalAmount>
+        <ram:TotalPrepaidAmount>{{ prepaid | Nummer: '0.00', 'en-US' }}</ram:TotalPrepaidAmount>
+        <ram:DuePayableAmount>{{ dueTotal | Nummer: '0.00', 'en-US' }}</ram:DuePayableAmount>
+      </ram:SpecifiedTradeSettlementHeaderMonetarySummation>
+    </ram:ApplicableHeaderTradeSettlement>
+  </rsm:SupplyChainTradeTransaction>
+</rsm:CrossIndustryInvoice>

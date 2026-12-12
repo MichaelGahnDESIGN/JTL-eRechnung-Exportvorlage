@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" aria-labelledby="title desc">
+  <title id="title">MGD XRechnung für JTL-Wawi</title>
+  <desc id="desc">Exportvorlage im Format XRechnung 3.0 CII. Michael Gahn DESIGN.</desc>
+  <defs>
+    <linearGradient id="g" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#2f6fed"/><stop offset="1" stop-color="#0e9aa7"/></linearGradient>
+    <radialGradient id="glow" cx=".85" cy=".1" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+    <clipPath id="c"><rect width="1280" height="320" rx="24"/></clipPath>
+  </defs>
+  <g clip-path="url(#c)">
+    <rect width="1280" height="320" fill="url(#g)"/>
+    <rect width="1280" height="320" fill="url(#glow)"/>
+    <g fill="none" stroke="#fff" stroke-width="2.4">
+      <path d="M0 90 C90 50 180 130 270 90 S400 60 420 90" stroke-opacity=".14"/>
+      <path d="M0 124 C90 84 180 164 270 124 S400 94 420 124" stroke-opacity=".18"/>
+      <path d="M0 158 C90 118 180 198 270 158 S400 128 420 158" stroke-opacity=".22"/>
+      <path d="M0 192 C90 152 180 232 270 192 S400 162 420 192" stroke-opacity=".26"/>
+      <path d="M0 226 C90 186 180 266 270 226 S400 196 420 226" stroke-opacity=".30"/>
+    </g>
+    <text x="420" y="132" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="58" font-weight="700" fill="#fff" letter-spacing="-1">MGD XRechnung</text>
+    <text x="422" y="182" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="25" fill="#fff" fill-opacity=".9">Die Exportvorlage für JTL-Wawi</text>
+    <text x="422" y="220" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="21" fill="#fff" fill-opacity=".8">Korrigierte Berechnung. Klar dokumentiert.</text>
+    <rect x="422" y="258" width="210" height="32" rx="16" fill="#fff" fill-opacity=".18"/>
+    <text x="438" y="280" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="15" font-weight="600" fill="#fff">XRechnung 3.0 · CII</text>
+    <text x="1192" y="280" text-anchor="end" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif" font-size="15" fill="#fff" fill-opacity=".8">Michael Gahn DESIGN</text>
+  </g>
+</svg>
