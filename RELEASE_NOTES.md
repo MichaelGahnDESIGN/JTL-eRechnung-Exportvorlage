@@ -7,7 +7,8 @@ Korrigierte XRechnungs-Exportvorlage für JTL-Wawi im Format XRechnung 3.0 CII /
 - Importierbares `.vlg`-Vorlagenpaket und vollständiger DotLiquid-Code als `.txt`.
 - Korrigierte Preisbezugsmenge, Positionsrundung und Rabattbehandlung.
 - Verarbeitung fehlender optionaler Werte ohne den zuvor aufgetretenen Parameteranzahlkonflikt.
-- README mit Backup, Import, manuellem Einfügen, XML-Export und Validierung.
+- Überarbeitete README mit MGD-Banner, Schnellstart, Download-Links und aufklappbaren Detailabschnitten.
+- Schritt-für-Schritt-Anleitung für Backup, Import, manuelles Einfügen, XML-Export und Validierung.
 - Impressum, MIT-Lizenz für eigene Beiträge und Hinweise zur JTL-Herkunft.
 
 ### Prüfstand
