@@ -282,15 +282,20 @@ Die Installation und Sicherung orientieren sich an diesen JTL-Anleitungen:
 
 Weitere Angebote findest du auf [michael-gahn.de](https://michael-gahn.de) und im [MGD-Plugin-Katalog](https://theme.michael-gahn.de/plugins).
 
-<!-- MGD-LEGAL -->
----
-
+<!-- MGD-USAGE-SUPPORT:START -->
 > [!CAUTION]
 > **Nutzung auf eigene Gefahr**
 >
 > Prüfe vor dem produktiven Einsatz, ob die Vorlage zu deiner JTL-Wawi-Version und deinen Rechnungsfällen passt. Sichere vorher deine vorhandene Vorlage und validiere die erzeugten XML-Dateien. Die dokumentierten Tests garantieren nicht, dass jeder Geschäftsfall fehlerfrei abgebildet wird. Die Vorlage ersetzt keine steuerliche oder rechtliche Beratung.
+
+> [!TIP]
+> **Support durch Michael Gahn DESIGN**
 >
-> **Unterstützung benötigt?** [Michael Gahn DESIGN](https://michael-gahn.de/kontakt/) unterstützt dich bei Einrichtung, individuellen Anpassungen und Fehleranalyse. Der Support kann kostenpflichtig sein; Umfang und Kosten werden vorab abgestimmt.
+> Unterstützung bei Einrichtung, individuellen Anpassungen und Fehleranalyse erhältst du bei [Michael Gahn DESIGN](https://michael-gahn.de/kontakt/) oder per E-Mail an [Anfrage@Michael-Gahn.de](mailto:Anfrage@Michael-Gahn.de). Der Support kann kostenpflichtig sein; Umfang und Kosten werden vorab abgestimmt.
+<!-- MGD-USAGE-SUPPORT:END -->
+
+<!-- MGD-LEGAL -->
+---
 
 
 <a id="lizenz"></a>
