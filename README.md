@@ -289,6 +289,8 @@ Weitere Angebote findest du auf [michael-gahn.de](https://michael-gahn.de) und i
 > **Nutzung auf eigene Gefahr**
 >
 > Prüfe vor dem produktiven Einsatz, ob die Vorlage zu deiner JTL-Wawi-Version und deinen Rechnungsfällen passt. Sichere vorher deine vorhandene Vorlage und validiere die erzeugten XML-Dateien. Die dokumentierten Tests garantieren nicht, dass jeder Geschäftsfall fehlerfrei abgebildet wird. Die Vorlage ersetzt keine steuerliche oder rechtliche Beratung.
+>
+> **Unterstützung benötigt?** [Michael Gahn DESIGN](https://michael-gahn.de/kontakt/) unterstützt dich bei Einrichtung, individuellen Anpassungen und Fehleranalyse. Der Support kann kostenpflichtig sein; Umfang und Kosten werden vorab abgestimmt.
 
 
 <a id="lizenz"></a>
