@@ -4,7 +4,7 @@
 <p align="center"><img src="assets/banner.svg" alt="MGD XRechnung: Exportvorlage für JTL-Wawi" width="100%"></p>
 
 <p align="center">
-  <a href="#downloads"><img alt="Version MGD v1" src="https://img.shields.io/badge/Version-MGD%20v1-2f6fed"></a>
+  <a href="#downloads"><img alt="Version 1.0.1" src="https://img.shields.io/badge/Version-1.0.1-2f6fed"></a>
   <img alt="Format XRechnung 3.0 CII" src="https://img.shields.io/badge/Format-XRechnung%203.0%20CII-0e9aa7">
   <a href="#pruefstand"><img alt="Beispielrechnung: service-bw konform" src="https://img.shields.io/badge/Beispielrechnung-service--bw%20konform-22863a"></a>
   <a href="#lizenz"><img alt="Lizenz eigener Beiträge: MIT" src="https://img.shields.io/badge/Eigene%20Beitr%C3%A4ge-MIT-555"></a>
@@ -162,7 +162,7 @@ Eine formale Validierung ist keine steuerliche Prüfung des zugrunde liegenden G
 <a id="pruefstand"></a>
 ## Prüfstand und Grenzen
 
-Stand: **12.12.2026**. Öffentliche Version: **MGD v1 / 1.0.0**, auf Basis der korrigierten Code-Revision 2.
+Stand: **12.12.2026**. Öffentliche Version: **1.0.1 / MGD v1**, auf Basis der korrigierten Code-Revision 2.
 
 | Prüfung | Ergebnis |
 |---|---|
