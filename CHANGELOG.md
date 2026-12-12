@@ -2,7 +2,7 @@
 
 ## 1.0.1 · 12.12.2026
 
-Veröffentlichung als GitHub-Release mit aktualisierten Versionsangaben und dokumentiertem Prüfstand.
+Vorbereitung der Version 1.0.1 mit aktualisierten Versionsangaben und dokumentiertem Prüfstand.
 
 - README und Versionsbadge auf 1.0.1 aktualisiert.
 - Installationsanleitung einschließlich Backup, Import, XML-Export und Validierung mitgeliefert.
