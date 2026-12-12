@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.1 · 12.12.2026
+
+Veröffentlichung als GitHub-Release mit aktualisierten Versionsangaben und dokumentiertem Prüfstand.
+
+- README und Versionsbadge auf 1.0.1 aktualisiert.
+- Installationsanleitung einschließlich Backup, Import, XML-Export und Validierung mitgeliefert.
+- Erfolgreiche service-bw-Validierung einer erzeugten Beispielrechnung dokumentiert.
+- Die geprüften `.vlg`- und `.txt`-Vorlagen bleiben gegenüber MGD v1 / 1.0.0 unverändert.
+
 ## 1.0.0 / MGD v1 · 12.12.2026
 
 Erste öffentliche Veröffentlichung der korrigierten XRechnungs-Exportvorlage für JTL-Wawi. Grundlage ist die im Praxistest verwendete Code-Revision 2.
