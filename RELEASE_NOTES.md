@@ -1,0 +1,23 @@
+## JTL eRechnung Exportvorlage 1.0.1
+
+Korrigierte XRechnungs-Exportvorlage für JTL-Wawi im Format XRechnung 3.0 CII / UN/CEFACT.
+
+### Enthalten
+
+- Importierbares `.vlg`-Vorlagenpaket und vollständiger DotLiquid-Code als `.txt`.
+- Korrigierte Preisbezugsmenge, Positionsrundung und Rabattbehandlung.
+- Verarbeitung fehlender optionaler Werte ohne den zuvor aufgetretenen Parameteranzahlkonflikt.
+- README mit Backup, Import, manuellem Einfügen, XML-Export und Validierung.
+- Impressum, MIT-Lizenz für eigene Beiträge und Hinweise zur JTL-Herkunft.
+
+### Prüfstand
+
+Zwei echte JTL-Exportbelege wurden lokal erfolgreich gegen XML-Schema, EN 16931 und XRechnung 3.0.2 geprüft. Eine erzeugte Beispielrechnung wurde am 12.12.2026 zusätzlich im [service-bw-Validator](https://erechnungsvalidator.service-bw.de) als konform bewertet, ohne Fehler und Warnungen. Zusätzlich wurden 16 simulierte Fälle geprüft. Das ist keine Zertifizierung sämtlicher Rechnungsfälle oder Wawi-Versionen.
+
+### Installation
+
+Zuerst die bisherige Vorlage in JTL als `.vlg` sichern. Danach das Vorlagenpaket importieren oder den vollständigen Textcode in den Hauptbereich der Exportvorlage einfügen. Die ausführliche Anleitung steht in der [README](https://github.com/MichaelGahnDESIGN/JTL-eRechnung-Exportvorlage/blob/v1.0.1/README.md).
+
+[Vorlagenpaket herunterladen](https://github.com/MichaelGahnDESIGN/JTL-eRechnung-Exportvorlage/raw/refs/tags/v1.0.1/vorlagen/JTL-Wawi-XRechnung-MGD-v1.vlg) · [Vorlagencode herunterladen](https://github.com/MichaelGahnDESIGN/JTL-eRechnung-Exportvorlage/raw/refs/tags/v1.0.1/vorlagen/JTL-Wawi-XRechnung-MGD-v1.txt)
+
+Die Vorlagendateien sind gegenüber MGD v1 unverändert; 1.0.1 aktualisiert die Veröffentlichungs- und Versionsdokumentation.
